@@ -90,6 +90,11 @@ void MaxSAT::reserveSATVariables(Solver *S, unsigned maxVariable) {
 // Solve the formula that is currently loaded in the SAT solver with a set of
 // assumptions and with the option to use preprocessing for 'simp'.
 lbool MaxSAT::searchSATSolver(Solver *S, vec<Lit> &assumptions, bool pre) {
+  if (handlerCallback != NULL && !handlerCallback(handlerContext, 0, 0)) {
+    searchStatus = _UNKNOWN_;
+    throw MaxSATCancellationException();
+  }
+  S->setHandler(handlerContext, handlerCallback);
 
 // Currently preprocessing is disabled by default.
 // Variable elimination cannot be done on relaxation variables nor on variables
@@ -102,6 +107,11 @@ lbool MaxSAT::searchSATSolver(Solver *S, vec<Lit> &assumptions, bool pre) {
   lbool res = S->solveLimited(assumptions);
 #endif
 
+  if (res == l_Undef && handlerCallback != NULL &&
+      !handlerCallback(handlerContext, 0, 0)) {
+    searchStatus = _UNKNOWN_;
+    throw MaxSATCancellationException();
+  }
   return res;
 }
 
