@@ -91,7 +91,7 @@ void MaxSAT::reserveSATVariables(Solver *S, unsigned maxVariable) {
 // assumptions and with the option to use preprocessing for 'simp'.
 lbool MaxSAT::searchSATSolver(Solver *S, vec<Lit> &assumptions, bool pre) {
   if (handlerCallback != NULL && !handlerCallback(handlerContext, 0, 0)) {
-    searchStatus = _UNKNOWN_;
+    searchStatus = _CANCELED_;
     throw MaxSATCancellationException();
   }
   S->setHandler(handlerContext, handlerCallback);
@@ -109,7 +109,7 @@ lbool MaxSAT::searchSATSolver(Solver *S, vec<Lit> &assumptions, bool pre) {
 
   if (res == l_Undef && handlerCallback != NULL &&
       !handlerCallback(handlerContext, 0, 0)) {
-    searchStatus = _UNKNOWN_;
+    searchStatus = _CANCELED_;
     throw MaxSATCancellationException();
   }
   return res;
